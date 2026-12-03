@@ -26,34 +26,37 @@ import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import com.velocitypowered.api.command.VelocityBrigadierMessage;
 import net.kyori.adventure.text.Component;
-import java.util.List;
-import java.util.Locale;
+
+import java.util.Arrays;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 public class IceCreamArgument implements ArgumentType<IceCreamType> {
+  private static final Map<String, IceCreamType> TYPES = Arrays.stream(IceCreamType.values())
+    .collect(Collectors.toMap(IceCreamType::toString, Function.identity()));
 
-  private static final List<IceCreamType> TYPES = List.of(IceCreamType.values());
-
-  private static final DynamicCommandExceptionType NOT_ICE_CREAM =
-    new DynamicCommandExceptionType(obj ->
-      VelocityBrigadierMessage.tooltip(Component.text(obj + " is not a valid ice cream!")));
+  private static final DynamicCommandExceptionType NOT_ICE_CREAM = new DynamicCommandExceptionType(
+    obj -> VelocityBrigadierMessage.tooltip(Component.text(obj + " is not a valid ice cream!"))
+  );
 
   @Override
   public IceCreamType parse(StringReader reader) throws CommandSyntaxException {
-    final String read = reader.readUnquotedString(); // StringArgumentType.word
-    try {
-      return IceCreamType.valueOf(read.toUpperCase(Locale.ROOT));
-    } catch (IllegalArgumentException e) {
-      throw NOT_ICE_CREAM.create(read);
+    final String value = reader.readUnquotedString(); // word
+    final IceCreamType type = TYPES.get(value);
+
+    if (type != null) {
+      return type;
     }
+
+    throw NOT_ICE_CREAM.create(value);
   }
 
   @Override
-  public <S> CompletableFuture<Suggestions> listSuggestions(
-    CommandContext<S> context, SuggestionsBuilder builder) {
-    TYPES.stream()
-      .map(Object::toString)
-      .filter(name -> name.startsWith(builder.getRemainingLowerCase()))
+  public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
+    TYPES.keySet().stream()
+      .filter(name -> name.contains(builder.getRemainingLowerCase()))
       .forEach(builder::suggest);
     return builder.buildFuture();
   }

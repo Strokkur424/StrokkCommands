@@ -21,18 +21,20 @@ import com.velocitypowered.api.proxy.Player;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.strokkur.commands.Command;
 import net.strokkur.commands.Executes;
-import net.strokkur.commands.velocity.Executor;
+import net.strokkur.commands.velocity.Sender;
 
 @Command("playerarg")
 class PlayerArgTest {
 
   @Executes
-  void testArgPlayer(@Executor Player sender, Player target) {
+  void testArgPlayer(@Sender Player sender, Player target) {
     target.sendRichMessage(
       "<green><player></green> <yellow>specified you!",
-      Placeholder.unparsed("player", sender.getUsername()));
+      Placeholder.unparsed("player", sender.getUsername())
+    );
     sender.sendRichMessage(
       "<yellow>You specified <green><player></green>!",
-      Placeholder.unparsed("player", target.getUsername()));
+      Placeholder.unparsed("player", target.getUsername())
+    );
   }
 }

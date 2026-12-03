@@ -17,6 +17,8 @@
  */
 package net.strokkur.testplugin.velocity.iceacream.subpackage;
 
+import java.util.Locale;
+
 public enum IceCreamType {
   VANILLA,
   CHOCOLATE,
@@ -24,6 +26,6 @@ public enum IceCreamType {
 
   @Override
   public String toString() {
-    return name().toLowerCase();
+    return name().toLowerCase(Locale.ROOT);
   }
 }

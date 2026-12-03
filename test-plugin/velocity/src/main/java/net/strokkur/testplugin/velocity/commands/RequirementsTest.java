@@ -22,14 +22,14 @@ import com.velocitypowered.api.proxy.Player;
 import net.strokkur.commands.Command;
 import net.strokkur.commands.CustomRequirement;
 import net.strokkur.commands.Executes;
-import net.strokkur.commands.velocity.Executor;
+import net.strokkur.commands.velocity.Sender;
 
 @Command("requirements-test")
 @RequirementsTest.MyRequirement
 class RequirementsTest {
 
   @Executes
-  void execute(@Executor Player player) {
+  void execute(@Sender Player player) {
     player.sendPlainMessage("This command is clearly rigged.");
   }
 

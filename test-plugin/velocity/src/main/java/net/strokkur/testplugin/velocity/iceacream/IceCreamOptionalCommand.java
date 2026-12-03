@@ -34,10 +34,10 @@ class IceCreamOptionalCommand {
     if (iceCream.isPresent()) {
       source.sendRichMessage(
         "<rainbow><b>YUMMY!</rainbow> You just had a scoop of <color:#7925ab><icecream></color>!",
-        Placeholder.unparsed("icecream", iceCream.get().toString()));
+        Placeholder.unparsed("icecream", iceCream.get().toString())
+      );
     } else {
       source.sendRichMessage("<red>What are we licking on?");
     }
   }
-
 }

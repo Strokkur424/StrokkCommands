@@ -15,25 +15,22 @@
  * You should have received a copy of the GNU Lesser General Public
  * License along with this library; if not, see <https://www.gnu.org/licenses/>.
  */
-package net.strokkur.testplugin.velocity.executor;
+package net.strokkur.commands.velocity;
 
-import com.velocitypowered.api.command.CommandSource;
-import com.velocitypowered.api.proxy.Player;
-import net.strokkur.commands.Command;
-import net.strokkur.commands.Executes;
-import net.strokkur.commands.velocity.Executor;
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
 
-@Command("executortest")
-class ExecutorTest {
-
-  @Executes("withSource")
-  void onExecutes(CommandSource source, @Executor Player player) {
-    source.sendRichMessage("<green>You ar de source!");
-    player.sendRichMessage("<green>And you ar also de executor!");
-  }
-
-  @Executes("withoutSource")
-  void onExecutes(@Executor Player player) {
-    player.sendRichMessage("<green>You ar de source and de executor!");
-  }
+/// Declares that a parameter should not be interpreted as an argument type but
+/// as the required command sender.
+///
+/// Example usage:
+/// ```java
+/// @Executes
+/// void executes(@Sender Player source, Player target);
+/// ```
+@Retention(RetentionPolicy.SOURCE)
+@Target(ElementType.PARAMETER)
+public @interface Sender {
 }

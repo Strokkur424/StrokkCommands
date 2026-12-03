@@ -18,7 +18,6 @@
 package net.strokkur.testplugin.velocity.argument;
 
 import com.velocitypowered.api.command.CommandSource;
-import com.velocitypowered.api.proxy.ConsoleCommandSource;
 import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.api.proxy.server.RegisteredServer;
 import net.kyori.adventure.text.Component;
@@ -29,7 +28,6 @@ import org.slf4j.Logger;
 
 @Command("registeredserver")
 class RegisteredServerTest {
-
   private final Logger logger;
 
   RegisteredServerTest(Logger logger) {
@@ -38,46 +36,47 @@ class RegisteredServerTest {
 
   @Executes("info")
   void onInfo(CommandSource sender, RegisteredServer server) {
-    server.ping()
-      .whenComplete((p, e) -> {
-        if (e != null) {
-          sender.sendRichMessage("<red>Unexpected error: <error>", Placeholder.unparsed("error", e.getMessage()));
-          if (sender instanceof ConsoleCommandSource) {
-            logger.error("Error pinging server '{}'", server.getServerInfo().getName(), e);
-          }
-          return;
-        }
-        sender.sendRichMessage(
-          """
-            <green>Viewing server info for <yellow><server>
-            <green>Player count: <yellow><count>
-            <green>Description: <yellow><description>
-            <green>Version name: <yellow><version>
-            """,
-          Placeholder.unparsed("server", server.getServerInfo().getName()),
-          Placeholder.unparsed("count", p.getPlayers().isPresent() ? String.valueOf(p.getPlayers().get().getOnline()) : "0"),
-          Placeholder.component("description", p.getDescriptionComponent() == null ? Component.text("No description") : p.getDescriptionComponent()),
-          Placeholder.unparsed("version", p.getVersion().getName())
-        );
-      });
+    server.ping().whenComplete((p, e) -> {
+      if (e != null) {
+        sender.sendRichMessage("<red>Unexpected error: <error>", Placeholder.unparsed("error", e.getMessage()));
+        logger.error("Error pinging server '{}'", server.getServerInfo().getName(), e);
+        return;
+      }
+
+      sender.sendRichMessage("""
+          <green>Viewing server info for <yellow><server>
+          <green>Player count: <yellow><count>
+          <green>Description: <yellow><description>
+          <green>Version name: <yellow><version>
+          """,
+        Placeholder.unparsed("server", server.getServerInfo().getName()),
+        Placeholder.unparsed("count", p.getPlayers().map(list -> String.valueOf(list.getOnline())).orElse("0")),
+        Placeholder.component("description", p.getDescriptionComponent() != null ? p.getDescriptionComponent() : Component.text("No description")),
+        Placeholder.unparsed("version", p.getVersion().getName())
+      );
+    });
   }
 
   @Executes("send")
   void onSend(CommandSource sender, Player target, RegisteredServer server) {
     target.createConnectionRequest(server)
-      .connect()
-      .whenComplete((r, e) -> {
+      .connect().whenComplete((r, e) -> {
         if (r.isSuccessful()) {
-          sender.sendRichMessage("<green>Successfully sent <white><player></white> to <orange><server></orange>!",
+          sender.sendRichMessage(
+            "<green>Successfully sent <white><player></white> to <orange><server></orange>!",
             Placeholder.unparsed("player", target.getUsername()),
-            Placeholder.unparsed("server", server.getServerInfo().getName()));
-          target.sendRichMessage("<yellow>You've been sent to this server by <red><sender>",
-            Placeholder.unparsed("sender", (sender instanceof Player playerSender) ? playerSender.getUsername() : "console"));
+            Placeholder.unparsed("server", server.getServerInfo().getName())
+          );
+          target.sendRichMessage(
+            "<yellow>You've been sent to this server by <red><sender>",
+            Placeholder.unparsed("sender", (sender instanceof Player playerSender) ? playerSender.getUsername() : "console")
+          );
         } else {
-          sender.sendRichMessage("<red>Unexpected problem occurred: <error>",
-            Placeholder.unparsed("error", e.getMessage()));
+          sender.sendRichMessage(
+            "<red>Unexpected problem occurred: <error>",
+            Placeholder.unparsed("error", e.getMessage())
+          );
         }
       });
   }
-
 }

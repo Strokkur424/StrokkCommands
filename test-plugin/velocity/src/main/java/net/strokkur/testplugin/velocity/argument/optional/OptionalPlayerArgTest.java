@@ -22,6 +22,7 @@ import com.velocitypowered.api.proxy.Player;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.strokkur.commands.Command;
 import net.strokkur.commands.Executes;
+
 import java.util.Optional;
 
 @Command("playerargoptional")
@@ -29,11 +30,12 @@ class OptionalPlayerArgTest {
 
   @Executes
   void onCommand(CommandSource source, Optional<Player> target) {
-    if (target.isPresent()) {
-      target.get().sendRichMessage("<green><sender><yellow> has tagged you!",
-        Placeholder.unparsed("sender", source instanceof Player playerSource ? playerSource.getUsername() : "Console"));
-    } else {
-      source.sendRichMessage("<green>Looks like we're tagging ourselves!");
-    }
+    target.ifPresentOrElse(
+      player -> player.sendRichMessage(
+        "<green><sender><yellow> has tagged you!",
+        Placeholder.unparsed("sender", source instanceof Player playerSource ? playerSource.getUsername() : "Console")
+      ),
+      () -> source.sendRichMessage("<green>Looks like we're tagging ourselves!")
+    );
   }
 }

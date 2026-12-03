@@ -27,7 +27,7 @@ import net.strokkur.commands.Command;
 import net.strokkur.commands.Executes;
 import net.strokkur.commands.UseInjection;
 import net.strokkur.commands.permission.Permission;
-import net.strokkur.commands.velocity.Executor;
+import net.strokkur.commands.velocity.Sender;
 
 import java.util.Optional;
 
@@ -44,7 +44,7 @@ final class TestCommand {
   }
 
   @Executes("run")
-  void run(@Executor Player player) {
+  void run(@Sender Player player) {
     player.sendPlainMessage("Velocity commands wohoo!");
   }
 

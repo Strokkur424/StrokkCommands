@@ -23,7 +23,7 @@ import net.strokkur.commands.Command;
 import net.strokkur.commands.Executes;
 import net.strokkur.commands.Literal;
 import net.strokkur.commands.permission.Permission;
-import net.strokkur.commands.velocity.Executor;
+import net.strokkur.commands.velocity.Sender;
 
 @Command("test")
 class CommandTest {
@@ -36,7 +36,7 @@ class CommandTest {
 
   @Executes("yell")
   @Permission("test.command.yell")
-  void yell(@Executor Player player, @Literal String whatisit, String message) {
+  void yell(@Sender Player player, @Literal String whatisit, String message) {
     player.sendRichMessage("<red>" + message.toUpperCase());
   }
 }
