@@ -20,6 +20,7 @@ package net.strokkur.commands.internal.paper;
 import net.strokkur.commands.internal.arguments.BrigadierArgumentConverter;
 import net.strokkur.commands.internal.arguments.BrigadierArgumentType;
 import net.strokkur.commands.internal.exceptions.ParameterArgumentException;
+import net.strokkur.commands.internal.paper.util.PaperClasses;
 import net.strokkur.commands.internal.util.Classes;
 import net.strokkur.commands.paper.arguments.AngleArg;
 import net.strokkur.commands.paper.arguments.CustomArg;
@@ -103,6 +104,23 @@ public abstract class PaperUniqueBrigadierArgumentConverter extends BrigadierArg
           .chainMethod("resolve",
             Expressions.variable("ctx").chainMethod("getSource")
           )
+      );
+    }
+
+    // - pattern()             java.lang.String
+    if (parameter.hasAnnotation(PaperClasses.PATTERN)) {
+      if (!type.isType(JavaTypes.STRING)) {
+        throw new ParameterArgumentException("@Pattern must be of type 'String'");
+      }
+
+      final String pattern = parameter.getAnnotation(PaperClasses.PATTERN).parameter("value").value().toString();
+      return BrigadierArgumentType.of(
+        "pattern",
+        ARGUMENT_TYPES.chainMethod("pattern", Expressions.string(pattern)),
+        Expressions.variable("ctx").chainMethod("getArgument",
+          Expressions.string(argumentName),
+          JavaTypes.STRING.chainField("class")
+        )
       );
     }
 
