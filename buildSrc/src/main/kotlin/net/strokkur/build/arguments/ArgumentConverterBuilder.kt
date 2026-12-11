@@ -1,6 +1,5 @@
-package net.strokkur.build
+package net.strokkur.build.arguments
 
-import net.strokkur.build.ConverterTypes.*
 import net.strokkur.jap.code.annotations.CodeAnnotation
 import net.strokkur.jap.code.classmodel.CodeClass
 import net.strokkur.jap.code.classmodel.CodeMethod
@@ -8,15 +7,13 @@ import net.strokkur.jap.code.classmodel.builder.ClassBuilder
 import net.strokkur.jap.code.convert.ConvertToExpression
 import net.strokkur.jap.code.convert.ConvertToStatement
 import net.strokkur.jap.code.expression.Expressions
-import net.strokkur.jap.code.expression.Expressions.methodInvocation
-import net.strokkur.jap.code.expression.Expressions.string
 import net.strokkur.jap.code.statement.Statements
 import net.strokkur.jap.code.type.CodeTypes
 import net.strokkur.jap.code.util.Modifiers
 import net.strokkur.jap.code.util.StyleConfig
 import java.nio.file.Path
 
-internal class PaperArgumentConverterBuilder(
+internal class ArgumentConverterBuilder(
   val target: String,
   val path: Path
 ) {
@@ -24,19 +21,21 @@ internal class PaperArgumentConverterBuilder(
   val finePosValued = listOf("columnFinePosition", "finePosition")
 
   fun isHandledSeparately(type: ArgumentType): Boolean {
-    return type.methodName in arrayOf("angle", "signedMessage", "time")
+    return type.methodName in arrayOf("angle", "signedMessage", "time", "pattern")
   }
+
+  // TODO: problem for tomorrow me :3
 
   fun createClass(): CodeClass {
     val builder = ClassBuilder(CodeTypes.of(target))
     builder.addAnnotations(
       CodeAnnotation.of(
-        AUTO_SERVICE,
-        BRIGADIER_ARGUMENT_CONVERTER.chainField("class")
+        ConverterTypes.AUTO_SERVICE,
+        ConverterTypes.BRIGADIER_ARGUMENT_CONVERTER.chainField("class")
       )
     )
     builder.addModifiers(Modifiers.PUBLIC, Modifiers.FINAL)
-    builder.extendsClass(UNIQUE_PAPER_BRIGADIER_ARGUMENT_CONVERTER)
+    builder.extendsClass(PlatformUtil.baseClass)
 
     val initializeBuilder = CodeMethod.builder("initializeArguments")
       .addModifiers(Modifiers.PROTECTED)
@@ -48,7 +47,7 @@ internal class PaperArgumentConverterBuilder(
     )
 
     val unhandled: MutableList<ArgumentType> = mutableListOf()
-    for (argumentType in ArgumentTypesIterator(path)) {
+    for (argumentType in PlatformUtil.argumentTypeIterator(path)) {
       if (isHandledSeparately(argumentType)) {
         unhandled.add(argumentType)
         continue
@@ -59,32 +58,32 @@ internal class PaperArgumentConverterBuilder(
         if (resolverType.rawResolvedType.name() == "List") {
           val methodName = if (argumentType.methodName in listToOne) "putListToOneResolver" else "putListResolver"
           initializeArgumentsCode.add(
-            methodInvocation(methodName)
+            Expressions.methodInvocation(methodName)
               .addParameters(
-                string(argumentType.methodName),
-                CODE_TYPES.chainMethod(
+                Expressions.string(argumentType.methodName),
+                ConverterTypes.CODE_TYPES.chainMethod(
                   "of",
-                  string(argumentType.returnType.identifiableName())
+                  Expressions.string(argumentType.returnType.identifiableName())
                 ),
-                CODE_TYPES.chainMethod(
+                ConverterTypes.CODE_TYPES.chainMethod(
                   "of",
-                  string(resolverType.resolvedType.identifiableName()),
+                  Expressions.string(resolverType.resolvedType.identifiableName()),
                 )
               )
               .setStyle(StyleConfig.MULTILINE)
           )
         } else if (resolverType.rawResolvedType.name() == "Collection") {
           initializeArgumentsCode.add(
-            methodInvocation("putCollectionResolver")
+            Expressions.methodInvocation("putCollectionResolver")
               .addParameters(
-                string(argumentType.methodName),
-                CODE_TYPES.chainMethod(
+                Expressions.string(argumentType.methodName),
+                ConverterTypes.CODE_TYPES.chainMethod(
                   "of",
-                  string(argumentType.returnType.identifiableName())
+                  Expressions.string(argumentType.returnType.identifiableName())
                 ),
-                CODE_TYPES.chainMethod(
+                ConverterTypes.CODE_TYPES.chainMethod(
                   "of",
-                  string(resolverType.resolvedType.identifiableName()),
+                  Expressions.string(resolverType.resolvedType.identifiableName()),
                 )
               )
               .setStyle(StyleConfig.MULTILINE)
@@ -96,16 +95,16 @@ internal class PaperArgumentConverterBuilder(
           }
 
           initializeArgumentsCode.add(
-            methodInvocation("putResolverValued")
+            Expressions.methodInvocation("putResolverValued")
               .addParameters(
-                string(argumentType.methodName),
-                CODE_TYPES.chainMethod(
+                Expressions.string(argumentType.methodName),
+                ConverterTypes.CODE_TYPES.chainMethod(
                   "of",
-                  string(argumentType.returnType.identifiableName())
+                  Expressions.string(argumentType.returnType.identifiableName())
                 ),
-                CODE_TYPES.chainMethod(
+                ConverterTypes.CODE_TYPES.chainMethod(
                   "of",
-                  string(resolverType.resolvedType.identifiableName()),
+                  Expressions.string(resolverType.resolvedType.identifiableName()),
                 ),
                 CodeTypes.of("net.strokkur.commands.paper.arguments.FinePosArg").chainField("class")
               )
@@ -113,16 +112,16 @@ internal class PaperArgumentConverterBuilder(
           )
         } else {
           initializeArgumentsCode.add(
-            methodInvocation("putResolver")
+            Expressions.methodInvocation("putResolver")
               .addParameters(
-                string(argumentType.methodName),
-                CODE_TYPES.chainMethod(
+                Expressions.string(argumentType.methodName),
+                ConverterTypes.CODE_TYPES.chainMethod(
                   "of",
-                  string(argumentType.returnType.identifiableName())
+                  Expressions.string(argumentType.returnType.identifiableName())
                 ),
-                CODE_TYPES.chainMethod(
+                ConverterTypes.CODE_TYPES.chainMethod(
                   "of",
-                  string(resolverType.resolvedType.identifiableName()),
+                  Expressions.string(resolverType.resolvedType.identifiableName()),
                 )
               )
               .setStyle(StyleConfig.MULTILINE)
@@ -132,45 +131,45 @@ internal class PaperArgumentConverterBuilder(
       }
 
       initializeArgumentsCode.add(
-        methodInvocation("putSimple")
+        Expressions.methodInvocation("putSimple")
           .addParameters(
-            string(argumentType.methodName),
-            string(argumentType.returnType.identifiableName())
+            Expressions.string(argumentType.methodName),
+            Expressions.string(argumentType.returnType.identifiableName())
           )
       )
       rangeType(path, argumentType.returnTypeClass)?.let { range ->
         initializeArgumentsCode.add(
-          methodInvocation("putRange")
+          Expressions.methodInvocation("putRange")
             .addParameters(
-              string(argumentType.methodName),
-              string(argumentType.returnType.identifiableName()),
-              string(range.identifiableName())
+              Expressions.string(argumentType.methodName),
+              Expressions.string(argumentType.returnType.identifiableName()),
+              Expressions.string(range.identifiableName())
             )
         )
       }
     }
 
     initializeArgumentsCode.add(Statements.blank())
-    for (registryKeyType in RegistryKeyTypeIterator(path)) {
+    for (registryKeyType in PlatformUtil.registryKeyTypeIterator(path)) {
       val type: ConvertToExpression
 
       val typeName = registryKeyType.type.identifiableName()
       if (typeName.endsWith("<?>")) {
-        type = CODE_TYPES.chainMethod(
+        type = ConverterTypes.CODE_TYPES.chainMethod(
           "of",
-          string(typeName.substring(0, typeName.length - 3))
-        ).chainMethod("typed", CODE_TYPES.chainMethod("genericWildcard"))
+          Expressions.string(typeName.substring(0, typeName.length - 3))
+        ).chainMethod("typed", ConverterTypes.CODE_TYPES.chainMethod("genericWildcard"))
       } else {
-        type = CODE_TYPES.chainMethod(
+        type = ConverterTypes.CODE_TYPES.chainMethod(
           "of",
-          string(typeName)
+          Expressions.string(typeName)
         )
       }
 
       initializeArgumentsCode.add(
-        methodInvocation("putRegistry")
+        Expressions.methodInvocation("putRegistry")
           .addParameters(
-            string(registryKeyType.name),
+            Expressions.string(registryKeyType.name),
             type
           )
       )

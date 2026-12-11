@@ -34,6 +34,8 @@ public class TestPluginFidorial implements Plugin {
   @Override
   public void onEnable() {
     PrimitiveCommandBrigadier.register(this.ctx());
+    PatternCommandBrigadier.register(this.ctx());
+    ComplexCommandBrigadier.register(this.ctx());
   }
 
   public PluginContext ctx() {

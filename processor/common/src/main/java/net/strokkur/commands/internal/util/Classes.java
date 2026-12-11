@@ -44,6 +44,7 @@ public interface Classes extends ConvertToClassType {
   // Other
   Classes NULL_MARKED = create("org.jspecify.annotations.NullMarked");
   Classes NULLABLE = create("org.jspecify.annotations.Nullable");
+  Classes PATTERN = create("org.intellij.lang.annotations.Pattern");
 
   static Classes create(String fqn) {
     return () -> CodeTypes.of(fqn);

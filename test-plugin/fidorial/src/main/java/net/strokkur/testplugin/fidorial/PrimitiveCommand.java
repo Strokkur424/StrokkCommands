@@ -27,6 +27,7 @@ import net.strokkur.commands.Executes;
 import net.strokkur.commands.arguments.IntArg;
 import net.strokkur.commands.arguments.StringArg;
 import net.strokkur.commands.arguments.StringArgType;
+import net.strokkur.commands.fidorial.DefaultToExecutor;
 import net.strokkur.commands.fidorial.Executor;
 
 @Command("some-test")
@@ -54,9 +55,8 @@ public class PrimitiveCommand {
     player.sendMessage(Component.text("lol"));
   }
 
-  // There's no Player arg type yet lol...
   @Executes("player-2")
-  void playerDefaultExec(CommandSender sender, @Executor Player target) {
+  void playerDefaultExec(CommandSender sender, @DefaultToExecutor Player target) {
     sender.sendMessage(Component.text("Kicking ").append(target.displayName()).append(Component.text("...")));
     target.execute(() -> target.kick(Component.text("lol", NamedTextColor.RED)));
   }

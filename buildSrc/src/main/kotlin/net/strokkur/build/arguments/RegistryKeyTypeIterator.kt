@@ -1,32 +1,27 @@
-package net.strokkur.build
+package net.strokkur.build.arguments.paper
 
 import dev.denwav.hypo.asm.HypoAsm
 import dev.denwav.hypo.types.pattern.TypePattern
 import dev.denwav.hypo.types.pattern.TypePatterns
 import dev.denwav.hypo.types.sig.TypeSignature
+import net.strokkur.build.arguments.PlatformUtil
+import net.strokkur.build.arguments.RegistryKeyType
+import net.strokkur.build.arguments.toCodeType
 import net.strokkur.jap.code.type.CodeClassType
 import java.nio.file.Path
 
-internal class RegistryKeyType(
-  val type: CodeClassType,
-  val name: String
-) {
-  override fun toString(): String {
-    return "${type.simpleName()} ${name}"
-  }
-}
-
 internal class RegistryKeyTypeIterator(path: Path) : Iterable<RegistryKeyType> {
-  val types: List<RegistryKeyType>
+  private val types: List<RegistryKeyType>
 
   init {
     val typeArgument = TypePattern.capture(TypePatterns.isClass())
-    val pattern = TypePatterns.isClassNamed("io/papermc/paper/registry/RegistryKey")
+    val pattern = TypePatterns.isClassNamed(PlatformUtil.registryKey)
       .and(TypePatterns.hasTypeArguments(typeArgument));
 
     types = HypoAsm.use<List<RegistryKeyType>, Exception>(path) { ctx ->
-      val data = ctx.findClass("io/papermc/paper/registry/RegistryKey")!!
+      val data = ctx.findClass(PlatformUtil.registryKey)!!
       return@use data.fields()
+        .filter { it.signature() != null && pattern.match(it.signature()!!).matches() }
         .map {
           RegistryKeyType(
             toCodeType(typeArgument[pattern.match(it.signature()!!)] as TypeSignature) as CodeClassType,
@@ -37,7 +32,5 @@ internal class RegistryKeyTypeIterator(path: Path) : Iterable<RegistryKeyType> {
     }
   }
 
-  override fun iterator(): Iterator<RegistryKeyType> {
-    return types.iterator()
-  }
+  override fun iterator(): Iterator<RegistryKeyType> = types.iterator()
 }
