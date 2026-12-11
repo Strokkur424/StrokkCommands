@@ -20,6 +20,7 @@ package net.strokkur.commands.internal.paper;
 import net.strokkur.commands.internal.arguments.BrigadierArgumentConverter;
 import net.strokkur.commands.internal.arguments.BrigadierArgumentType;
 import net.strokkur.commands.internal.exceptions.ParameterArgumentException;
+import net.strokkur.commands.internal.paper.util.PaperClasses;
 import net.strokkur.commands.internal.util.Classes;
 import net.strokkur.commands.paper.arguments.AngleArg;
 import net.strokkur.commands.paper.arguments.CustomArg;
@@ -38,6 +39,9 @@ import net.strokkur.jap.source.classmodel.SourceParameterLike;
 import org.jspecify.annotations.Nullable;
 
 import java.lang.annotation.Annotation;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.regex.PatternSyntaxException;
 
 /// This class handles special argument type cases, which would be somewhat of a drag to try and generate
 /// automatically. [PaperBrigadierArgumentConverter] holds the real argument converter that gets used.
@@ -69,7 +73,7 @@ public abstract class PaperUniqueBrigadierArgumentConverter extends BrigadierArg
     // - time(int)             java.lang.Integer
     if (parameter.hasAnnotation(TimeArg.class)) {
       if (type != CodePrimitiveType.INT && type.isType(JavaTypes.INTEGER)) {
-        throw new ParameterArgumentException("@TimeArg must be of type 'int'");
+        throw new ParameterArgumentException("@TimeArg must be of type 'int'", parameter);
       }
 
       final SourceAnnotation timeArg = parameter.getAnnotation(TimeArg.class);
@@ -89,7 +93,7 @@ public abstract class PaperUniqueBrigadierArgumentConverter extends BrigadierArg
     // - angle()               io.papermc.paper.command.brigadier.argument.resolvers.AngleResolver
     if (parameter.hasAnnotation(AngleArg.class)) {
       if (type != CodePrimitiveType.FLOAT && type.isType(JavaTypes.FLOAT)) {
-        throw new ParameterArgumentException("@AngleArg must be of type 'float'");
+        throw new ParameterArgumentException("@AngleArg must be of type 'float'", parameter);
       }
 
       return BrigadierArgumentType.of(
@@ -103,6 +107,32 @@ public abstract class PaperUniqueBrigadierArgumentConverter extends BrigadierArg
           .chainMethod("resolve",
             Expressions.variable("ctx").chainMethod("getSource")
           )
+      );
+    }
+
+    // - pattern()             java.lang.String
+    if (parameter.hasAnnotation(PaperClasses.PATTERN)) {
+      if (!type.isType(JavaTypes.STRING)) {
+        throw new ParameterArgumentException("@Pattern must be of type 'String'", parameter);
+      }
+
+      final String rawPattern = parameter.getAnnotation(PaperClasses.PATTERN).parameter("value").value().toString();
+      final String pattern = rawPattern.replaceAll("\\\\", Matcher.quoteReplacement("\\\\"));
+
+      // Compile-time check if the pattern is valid.
+      try {
+        final Pattern ignored = Pattern.compile(rawPattern);
+      } catch (PatternSyntaxException ex) {
+        throw new ParameterArgumentException("Invalid pattern provided: " + ex.getMessage(), parameter);
+      }
+
+      return BrigadierArgumentType.of(
+        "pattern",
+        ARGUMENT_TYPES.chainMethod("pattern", Expressions.string(pattern)),
+        Expressions.variable("ctx").chainMethod("getArgument",
+          Expressions.string(argumentName),
+          JavaTypes.STRING.chainField("class")
+        )
       );
     }
 

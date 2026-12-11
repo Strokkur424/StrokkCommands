@@ -357,7 +357,7 @@ public class CommandParsingSourceVisitor implements SourceVisitor<CommandNode, C
 
   private CommandParameter parseParameter(SourceParameterLike parameter) {
     if (!PlatformUtils.get().mayParameterBeArgument(parameter)) {
-      return new UnparsedCommandParameter(parameter);
+      return new UnparsedCommandParameter(parameter, null);
     }
 
     if (parameter.hasAnnotationInherited(Literal.class)) {
@@ -377,7 +377,7 @@ public class CommandParsingSourceVisitor implements SourceVisitor<CommandNode, C
     try {
       argumentType = BrigadierArgumentConverter.get().getAsArgumentType(parameter);
     } catch (ParameterArgumentException e) {
-      return new UnparsedCommandParameter(parameter);
+      return new UnparsedCommandParameter(parameter, e);
     }
 
     final RequiredCommandArgument commandArgument = RequiredCommandArgument.of(argumentType, parameter);
