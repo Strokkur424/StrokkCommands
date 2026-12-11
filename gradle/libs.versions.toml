@@ -9,6 +9,7 @@ shadow = "9.3.1"
 
 paper = "1.21.11-R0.1-SNAPSHOT"
 velocity = "3.5.0-SNAPSHOT"
+fidorial = "26.4-build.+"
 minecraft = "1.21.10"
 brigadier = "1.4.0"
 guice = "7.0.0"
@@ -33,6 +34,7 @@ source-map = { module = "net.strokkur.japutil:source-map", version.ref = "source
 
 paper-api = { module = "io.papermc.paper:paper-api", version.ref = "paper" }
 velocity-api = { module = "com.velocitypowered:velocity-api", version.ref = "velocity" }
+fidorial-api = { module = "fr.fidorial:fidorial-api", version.ref = "fidorial" }
 brigadier = { module = "net.strokkur:brigadier", version.ref = "brigadier" }
 jspecify = { module = "org.jspecify:jspecify", version.ref = "jspecify" }
 jetbrains-annotations = { module = "org.jetbrains:annotations", version.ref = "jetbrains-annotations" }

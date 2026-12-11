@@ -1,4 +1,4 @@
-package net.strokkur.build
+package net.strokkur.build.arguments
 
 import dev.denwav.hypo.asm.HypoAsm
 import dev.denwav.hypo.types.PrimitiveType
@@ -29,10 +29,8 @@ internal class ResolverType(
 
 internal fun resolverType(path: Path, className: String): ResolverType? {
   val typeArgument = TypePattern.capture(TypePatterns.isClass())
-  val pattern = TypePatterns.isClassNamed {
-    it == "io/papermc/paper/command/brigadier/argument/resolvers/ArgumentResolver"
-      || it == "io/papermc/paper/command/brigadier/argument/resolvers/selector/SelectorArgumentResolver"
-  }.and(TypePatterns.hasTypeArguments(typeArgument));
+  val pattern = TypePatterns.isClassNamed { PlatformUtil.isResolverType(it) }
+    .and(TypePatterns.hasTypeArguments(typeArgument));
 
   return HypoAsm.use<ResolverType?, Exception>(path) { ctx ->
     ctx.findClass(className)
@@ -62,7 +60,7 @@ internal fun resolverType(path: Path, className: String): ResolverType? {
 
 internal fun rangeType(path: Path, className: String): CodeClassType? {
   val typeArgument = TypePattern.capture(TypePatterns.isClass())
-  val pattern = TypePatterns.isClassNamed("io/papermc/paper/command/brigadier/argument/range/RangeProvider")
+  val pattern = TypePatterns.isClassNamed { PlatformUtil.isRangeProvider(it) }
     .and(TypePatterns.hasTypeArguments(typeArgument));
 
   return HypoAsm.use<CodeClassType?, Exception>(path) { ctx ->

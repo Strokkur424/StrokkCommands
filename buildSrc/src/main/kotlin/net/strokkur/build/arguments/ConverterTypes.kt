@@ -1,4 +1,4 @@
-package net.strokkur.build
+package net.strokkur.build.arguments
 
 import net.strokkur.jap.code.convert.ConvertToClassType
 import net.strokkur.jap.code.type.CodeClassType
@@ -15,11 +15,7 @@ internal enum class ConverterTypes(val fqn: String) : ConvertToClassType {
   CODE_TYPE("net.strokkur.jap.code.type.CodeType"),
   CODE_TYPES("net.strokkur.jap.code.type.CodeTypes"),
   JAVA_TYPES("net.strokkur.jap.code.type.preset.JavaTypes"),
-  EXPRESSIONS("net.strokkur.jap.code.expression.Expressions"),
-
-  ARGUMENT_TYPES("io.papermc.paper.command.brigadier.argument.ArgumentTypes"),
-  REGISTRY_KEY("io.papermc.paper.registry.RegistryKey"),
-  REGISTRY_ARGUMENT_EXTRACTOR("io.papermc.paper.command.brigadier.argument.RegistryArgumentExtractor");
+  EXPRESSIONS("net.strokkur.jap.code.expression.Expressions");
 
   override fun toClassType(): CodeClassType? {
     return CodeTypes.of(fqn)

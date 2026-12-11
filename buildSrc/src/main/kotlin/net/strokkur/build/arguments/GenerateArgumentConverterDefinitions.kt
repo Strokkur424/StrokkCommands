@@ -1,4 +1,4 @@
-package net.strokkur.build
+package net.strokkur.build.arguments
 
 import net.strokkur.jap.code.CodeGenUtil
 import org.gradle.api.DefaultTask
@@ -9,12 +9,15 @@ import org.gradle.api.tasks.OutputDirectory
 import org.gradle.api.tasks.TaskAction
 import java.net.URI
 
-abstract class GeneratePaperArgumentConverterDefinitions : DefaultTask() {
+abstract class GenerateArgumentConverterDefinitions : DefaultTask() {
   @get:Input
   abstract val url: Property<String>
 
   @get:Input
   abstract val target: Property<String>
+
+  @get:Input
+  abstract val platform: Property<PlatformType>
 
   @get:OutputDirectory
   abstract val targetDir: DirectoryProperty
@@ -31,11 +34,13 @@ abstract class GeneratePaperArgumentConverterDefinitions : DefaultTask() {
       }
     }
 
-    val createdClass = PaperArgumentConverterBuilder(target.get(), apiJar.toPath()).createClass()
-    val javaSource = CodeGenUtil.createJavaFile(createdClass)
+    ScopedValue.where(PlatformUtil._definitionsScopedValue, platform.get().platform).run {
+      val createdClass = ArgumentConverterBuilder(target.get(), apiJar.toPath()).createClass()
+      val javaSource = CodeGenUtil.createJavaFile(createdClass)
 
-    val targetFile = targetDir.file("generated/${target.get().replace(".", "/")}.java").get().asFile
-    targetFile.parentFile.mkdirs()
-    targetFile.writeText(javaSource)
+      val targetFile = targetDir.file("generated/${target.get().replace(".", "/")}.java").get().asFile
+      targetFile.parentFile.mkdirs()
+      targetFile.writeText(javaSource)
+    }
   }
 }

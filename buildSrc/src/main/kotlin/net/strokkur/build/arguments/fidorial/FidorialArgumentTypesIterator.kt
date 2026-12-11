@@ -1,4 +1,4 @@
-package net.strokkur.build
+package net.strokkur.build.arguments.fidorial
 
 import dev.denwav.hypo.asm.AsmClassDataProvider
 import dev.denwav.hypo.core.HypoContext
@@ -6,28 +6,12 @@ import dev.denwav.hypo.model.ClassProviderRoot
 import dev.denwav.hypo.types.kind.ClassType
 import dev.denwav.hypo.types.pattern.TypePattern
 import dev.denwav.hypo.types.pattern.TypePatterns
-import net.strokkur.jap.code.type.CodeClassType
-import net.strokkur.jap.code.type.CodeType
+import net.strokkur.build.arguments.ArgumentType
+import net.strokkur.build.arguments.toCodeType
 import net.strokkur.jap.code.type.CodeTypes
 import java.nio.file.Path
 
-internal class ArgumentType(
-  val methodName: String,
-  val returnType: CodeClassType,
-  val returnTypeClass: String,
-  val args: Array<CodeType>
-) {
-  override fun toString(): String {
-    val argsString = args
-      .map { it.simpleName() }
-      .joinToString(", ")
-    val nameAndArgs = "${methodName}(${argsString})"
-
-    return nameAndArgs + (" ".repeat(22 - nameAndArgs.length)) + returnType.identifiableName()
-  }
-}
-
-internal class ArgumentTypesIterator(path: Path) : Iterable<ArgumentType> {
+internal class PaperArgumentTypesIterator(path: Path) : Iterable<ArgumentType> {
   val argumentTypes: List<ArgumentType>
 
   init {
@@ -40,7 +24,7 @@ internal class ArgumentTypesIterator(path: Path) : Iterable<ArgumentType> {
     val pattern = TypePatterns.isClassNamed("com/mojang/brigadier/arguments/ArgumentType")
       .and(TypePatterns.hasTypeArguments(typeArgument));
 
-    val data = ctx.provider.findClass("io/papermc/paper/command/brigadier/argument/ArgumentTypes")!!
+    val data = ctx.provider.findClass("fr/fidorial/command/argument/Arguments")!!
     argumentTypes = data.methods()
       .filter { !it.name().contains("resource") }
       .filter { it.signature()?.let { pattern.match(it.returnType).matches() } ?: false }

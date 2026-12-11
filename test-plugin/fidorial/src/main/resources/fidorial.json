@@ -1,0 +1,6 @@
+{
+  "id": "testplugin",
+  "name": "TestPlugin",
+  "version": "1.0.0",
+  "main": "net.strokkur.testplugin.fidorial.TestPluginFidorial"
+}
