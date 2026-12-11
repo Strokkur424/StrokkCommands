@@ -21,6 +21,7 @@ import net.strokkur.commands.CustomExecutorWrapper;
 import net.strokkur.commands.CustomRequirement;
 import net.strokkur.commands.CustomSuggestion;
 import net.strokkur.commands.internal.exceptions.IllegalSubcommandFieldType;
+import net.strokkur.commands.internal.exceptions.ParameterArgumentException;
 import net.strokkur.commands.internal.exceptions.ProviderAlreadyRegisteredException;
 import net.strokkur.commands.internal.intermediate.registrable.ExecutorWrapperRegistry;
 import net.strokkur.commands.internal.intermediate.registrable.RegistrableRegistry;
@@ -174,6 +175,8 @@ public abstract class StrokkCommandsProcessor<A extends Annotation, C extends Co
           illegalFieldType.type().toType().fullyQualifiedName(),
           illegalFieldType.type().getClass().getName()
         );
+      } catch (ParameterArgumentException invalidParameter) {
+        messager().errorSource("Failed to parse command argument", invalidParameter, invalidParameter.param());
       } catch (Exception e) {
         messager().errorSource("An error occurred", e, sourceClass);
       }
@@ -208,6 +211,8 @@ public abstract class StrokkCommandsProcessor<A extends Annotation, C extends Co
       final CodeClass theClass = builder.createClass();
       codeGen.printJavaFile(theClass);
       messager().debug("Printed: " + theClass.classType().fullyQualifiedName());
+    } catch (ParameterArgumentException invalidParameter) {
+      throw invalidParameter;
     } catch (Exception ex) {
       messager().errorSource("A fatal exception occurred whilst printing source file", ex, sourceClass);
     }
