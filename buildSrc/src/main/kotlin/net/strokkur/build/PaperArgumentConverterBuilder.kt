@@ -32,7 +32,7 @@ internal class PaperArgumentConverterBuilder(
     builder.addAnnotations(
       CodeAnnotation.of(
         AUTO_SERVICE,
-        BRIGADIER_ARGUMENT_CONVERTER.chainField("class")
+        ARGUMENT_CONVERTER.chainField("class")
       )
     )
     builder.addModifiers(Modifiers.PUBLIC, Modifiers.FINAL)

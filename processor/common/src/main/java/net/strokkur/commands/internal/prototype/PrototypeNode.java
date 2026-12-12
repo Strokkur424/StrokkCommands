@@ -70,6 +70,10 @@ public abstract class PrototypeNode {
     return this.children;
   }
 
+  public @Nullable PrototypeNode parent() {
+    return parent;
+  }
+
   /// Creates a stream that contains this and all child nodes from this prototype node.
   /// The iteration order is undefined.
   public Stream<PrototypeNode> stream() {
@@ -78,7 +82,17 @@ public abstract class PrototypeNode {
     return builder.build();
   }
 
-  private @Nullable CodeExpression getDefaultExecutes() {
+  /// Creates a stream that iterates this and all parent nodes, except the root node.
+  public Stream<PrototypeNode> parentStream() {
+    final Stream.Builder<PrototypeNode> builder = Stream.builder();
+    builder.add(this);
+    if (parent != null) {
+      parent.parentStream().forEach(builder::add);
+    }
+    return builder.build();
+  }
+
+  public @Nullable CodeExpression getDefaultExecutes() {
     if (this.defaultExecutes != null) {
       return this.defaultExecutes;
     }

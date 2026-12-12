@@ -51,6 +51,10 @@ public interface PlatformUtils {
     return Holder.INSTANCE.orElseThrow(() -> new RuntimeException("No PlatformUtils provider registered."));
   }
 
+  default boolean isBrigadier() {
+    return true;
+  }
+
   default void populateExecutesNode(Executable executable, CommandNode rootNode, CommandNode endNode, List<CommandParameter> parameters) throws UnknownSenderException {
     // noop
   }

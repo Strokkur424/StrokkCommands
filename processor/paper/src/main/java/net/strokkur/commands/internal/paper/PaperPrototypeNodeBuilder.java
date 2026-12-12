@@ -90,7 +90,7 @@ public final class PaperPrototypeNodeBuilder extends PrototypeNodeBuilder {
   protected ConvertToExpression expressionFromRequiredArgument(PrototypeNode node, RequiredCommandArgument req) {
     if (req.getAttributeNotNull(PaperAttributeKeys.DEFAULTS_TO_EXECUTOR)) {
       if (node.isArgumentPresent(req.argumentName())) {
-        return req.argumentType().retriever();
+        return req.argumentType().asBrigadier().retriever();
       } else {
         return Expressions.variable("executor");
       }

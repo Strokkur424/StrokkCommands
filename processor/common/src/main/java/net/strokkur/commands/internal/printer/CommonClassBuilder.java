@@ -68,7 +68,7 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 public abstract class CommonClassBuilder<C extends CommandInformation> implements ForwardingMessagerWrapper {
-  private final CommandNode rootNode;
+  protected final CommandNode rootNode;
   protected final C commandInformation;
 
   protected final CodeClassType sourceType;
@@ -79,6 +79,13 @@ public abstract class CommonClassBuilder<C extends CommandInformation> implement
     this.commandInformation = commandInformation;
     this.sourceType = commandInformation.sourceClass().classType();
     this.selfType = CodeTypes.of(sourceType.fullyQualifiedName() + "Brigadier");
+  }
+
+  public CommonClassBuilder(CommandNode rootNode, C commandInformation, CodeClassType sourceType, CodeClassType selfType) {
+    this.rootNode = rootNode;
+    this.commandInformation = commandInformation;
+    this.sourceType = sourceType;
+    this.selfType = selfType;
   }
 
   /// Creates the actual class, which will be printed to a file.
@@ -293,7 +300,9 @@ public abstract class CommonClassBuilder<C extends CommandInformation> implement
 
   /// Sets the Javadoc for the register method. Not directly implemented due to platform-dependent differences
   /// in command registration.
-  protected abstract void applyRegisterMethodJavadoc(MethodBuilder registerMethod, ConvertToMethod createMethod);
+  protected void applyRegisterMethodJavadoc(MethodBuilder registerMethod, ConvertToMethod createMethod) {
+    // noop
+  }
 
   protected CodeMethod createEnumMapHelper() {
     return CodeMethod.builder("createEnumValuesMap")

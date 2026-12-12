@@ -25,15 +25,15 @@ import java.util.Map;
 import java.util.TreeMap;
 
 public class RequiredCommandArgument implements CommandArgument, AttributableHelper {
-  private final BrigadierArgumentType argumentType;
+  private final IdentifiableArgumentType argumentType;
   private final SourceParameterLike param;
   private final Map<String, Object> attributeMap = new TreeMap<>();
 
-  public static RequiredCommandArgument of(BrigadierArgumentType argumentType, SourceParameterLike param) {
+  public static RequiredCommandArgument of(IdentifiableArgumentType argumentType, SourceParameterLike param) {
     return new RequiredCommandArgument(argumentType, param);
   }
 
-  private RequiredCommandArgument(BrigadierArgumentType argumentType, SourceParameterLike param) {
+  private RequiredCommandArgument(IdentifiableArgumentType argumentType, SourceParameterLike param) {
     this.argumentType = argumentType;
     this.param = param;
   }
@@ -43,7 +43,7 @@ public class RequiredCommandArgument implements CommandArgument, AttributableHel
     return argumentType.isOptional();
   }
 
-  public BrigadierArgumentType argumentType() {
+  public IdentifiableArgumentType argumentType() {
     return argumentType;
   }
 

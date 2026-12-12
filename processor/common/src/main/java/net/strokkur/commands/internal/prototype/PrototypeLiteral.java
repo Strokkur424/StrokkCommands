@@ -37,4 +37,8 @@ public final class PrototypeLiteral extends PrototypeNode {
   protected String commandStringElement() {
     return literal;
   }
+
+  public String literal() {
+    return literal;
+  }
 }

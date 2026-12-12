@@ -1,4 +1,5 @@
 import net.strokkur.commands.internal.PlatformUtils;
+import net.strokkur.commands.internal.arguments.ArgumentConverter;
 import net.strokkur.commands.internal.arguments.BrigadierArgumentConverter;
 import net.strokkur.commands.internal.intermediate.TreePostProcessor;
 import net.strokkur.commands.internal.prototype.PrototypeNodeBuilder;
@@ -10,6 +11,7 @@ module net.strokkur.commands.processor.common {
   uses PrototypeNodeBuilder;
   uses TreePostProcessor;
   uses BrigadierArgumentConverter;
+  uses ArgumentConverter;
 
   requires transitive java.compiler;
   requires transitive jdk.compiler;

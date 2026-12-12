@@ -31,7 +31,7 @@ public record BrigadierArgumentType(
   String argumentTypeIdentifier,
   ConvertToExpression initializer, ConvertToExpression retriever,
   @Nullable SuggestionProvider defaultSuggestionProvider, boolean isOptional
-) {
+) implements IdentifiableArgumentType {
 
   public static BrigadierArgumentType of(
     String argumentTypeIdentifier,
@@ -79,5 +79,10 @@ public record BrigadierArgumentType(
     final String retriever = rawRetriever.replace("\n", " ");
 
     return "[" + initializer + ", " + retriever + "]";
+  }
+
+  @Override
+  public BrigadierArgumentType asBrigadier() {
+    return this;
   }
 }
