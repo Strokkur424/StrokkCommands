@@ -21,6 +21,8 @@ import net.strokkur.commands.internal.PlatformUtils;
 import net.strokkur.jap.code.expression.Expressions;
 import net.strokkur.jap.code.expression.builder.InvocationChainBuilder;
 
+import java.util.stream.Stream;
+
 public final class PrototypeRoot extends PrototypeNode {
   private final String literal;
 
@@ -36,5 +38,10 @@ public final class PrototypeRoot extends PrototypeNode {
   @Override
   protected String commandStringElement() {
     return "/" + literal;
+  }
+
+  @Override
+  public Stream<PrototypeNode> parentStream() {
+    return Stream.empty();
   }
 }

@@ -34,7 +34,6 @@ import net.strokkur.jap.code.expression.builder.MethodInvocationBuilder;
 import net.strokkur.jap.code.type.CodeClassType;
 import net.strokkur.jap.code.type.CodePrimitiveType;
 import net.strokkur.jap.code.type.CodeType;
-import net.strokkur.jap.code.type.CodeTypes;
 import net.strokkur.jap.code.type.preset.JavaTypes;
 import net.strokkur.jap.source.annotation.SourceAnnotation;
 import net.strokkur.jap.source.classmodel.SourceEnum;
@@ -47,30 +46,15 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.OptionalDouble;
-import java.util.OptionalInt;
-import java.util.OptionalLong;
-import java.util.ServiceLoader;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 
-public class BrigadierArgumentConverter implements ForwardingMessagerWrapper {
+public class BrigadierArgumentConverter implements ForwardingMessagerWrapper, ArgumentConverter {
   protected final Map<CodeType, BiFunction<SourceParameterLike, String, BrigadierArgumentType>> conversionMap;
 
   public BrigadierArgumentConverter() {
     this.conversionMap = new HashMap<>();
     initializeArguments();
-  }
-
-  public static BrigadierArgumentConverter get() {
-    class Holder {
-      @SuppressWarnings("OptionalUsedAsFieldOrParameterType")
-      static final Optional<BrigadierArgumentConverter> INSTANCE = ServiceLoader.load(
-        BrigadierArgumentConverter.class, BrigadierArgumentConverter.class.getClassLoader()
-      ).findFirst();
-    }
-
-    return Holder.INSTANCE.orElseThrow(() -> new RuntimeException("No instance of BrigadierArgumentConverter found."));
   }
 
   protected @Nullable BrigadierArgumentType handleCustomArgumentAnnotations(
@@ -199,63 +183,37 @@ public class BrigadierArgumentConverter implements ForwardingMessagerWrapper {
     return BrigadierArgumentType.of(argumentTypeName, withoutAnnotation, retrieval);
   }
 
-  protected final boolean isOptional(CodeType type) {
-    return type.withoutGenerics().isType(CodeTypes.of(Optional.class))
-      || type.isType(CodeTypes.of(OptionalInt.class))
-      || type.isType(CodeTypes.of(OptionalLong.class))
-      || type.isType(CodeTypes.of(OptionalDouble.class));
-  }
-
-  protected final CodeType typeToCheck(CodeType type) {
-    if (type.withoutGenerics().isType(CodeTypes.of(Optional.class))) {
-      return ((CodeClassType) type).genericTypes().getFirst().enclosure().encloses();
-    } else if (type.isType(CodeTypes.of(OptionalInt.class))) {
-      return CodePrimitiveType.INT;
-    } else if (type.isType(CodeTypes.of(OptionalLong.class))) {
-      return CodePrimitiveType.LONG;
-    } else if (type.isType(CodeTypes.of(OptionalDouble.class))) {
-      return CodePrimitiveType.DOUBLE;
-    } else {
-      return type;
-    }
-  }
-
+  @Override
   public final BrigadierArgumentType getAsArgumentType(SourceParameterLike parameter) throws ParameterArgumentException {
-    final String argumentName = parameter.name();
-    final CodeType type = parameter.type().toType().withoutAnnotations();
+    final ArgumentConverterUtil.Parsed parsed = ArgumentConverterUtil.getParseInformation(parameter);
 
-    final boolean isOptional = isOptional(type);
-    final CodeType typeToCheck;
-    try {
-      typeToCheck = typeToCheck(type);
-    } catch (RuntimeException e) {
-      throw new ParameterArgumentException("Cannot have an `Optional` parameter type without a valid type argument.");
-    }
+    final String argumentName = parsed.argumentName();
+    final CodeType type = parsed.type();
+    final boolean isOptional = parsed.isOptional();
 
-    debug("Parsing parameter: %s (effective type: %s)", parameter, typeToCheck);
-    final BrigadierArgumentType customArg = handleCustomArgumentAnnotations(argumentName, typeToCheck, parameter);
+    final BrigadierArgumentType customArg = handleCustomArgumentAnnotations(argumentName, type, parameter);
     if (customArg != null) {
       return customArg.withOptional(isOptional);
     }
 
-    if (!conversionMap.containsKey(typeToCheck)) {
+    if (!conversionMap.containsKey(type)) {
       // Type is not a custom argument, nor is it present in the conversion map. But we might still be able
       // to use it, if it is an enum.
-      if (typeToCheck instanceof CodeClassType classType) {
+      if (type instanceof CodeClassType classType) {
         if (StrokkCommandsProcessor.sourceMapUtil().mapClassType(classType) instanceof SourceEnum) {
           // It is indeed an enum.
           return BrigadierArgumentType.ofEnum(argumentName, classType, isOptional);
         }
       }
 
-      throw new ParameterArgumentException("Cannot find Brigadier equivalent for argument of type %s.".formatted(typeToCheck));
+      throw new ParameterArgumentException("Cannot find Brigadier equivalent for argument of type %s.".formatted(type));
     }
 
-    final BrigadierArgumentType out = Optional.ofNullable(conversionMap.get(typeToCheck)).map(it -> it.apply(parameter, argumentName)).orElse(null);
+    final BrigadierArgumentType out = Optional.ofNullable(conversionMap.get(type)).map(it -> it.apply(parameter, argumentName)).orElse(null);
     if (out != null) {
       return out.withOptional(isOptional);
     }
 
-    throw new ParameterArgumentException("An unexpected error occurred whilst converting type %s to Brigadier equivalent.".formatted(typeToCheck));
+    throw new ParameterArgumentException("An unexpected error occurred whilst converting type %s to Brigadier equivalent.".formatted(type));
   }
 }

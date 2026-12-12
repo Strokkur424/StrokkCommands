@@ -69,7 +69,7 @@ public abstract class PrototypeNodeBuilder implements ForwardingMessagerWrapper 
   private final Deque<ExecutorWrapperProvider> executorWrapperStack = new ArrayDeque<>();
 
   protected final Set<PrintedAccessPath> requiredPaths = new HashSet<>();
-  private final Deque<ExecuteAccess<?>> accessStack = new ArrayDeque<>();
+  protected final Deque<ExecuteAccess<?>> accessStack = new ArrayDeque<>();
   private final Deque<String> literalQueue = new ArrayDeque<>();
 
   protected final List<String> warnings = new ArrayList<>();
@@ -206,7 +206,7 @@ public abstract class PrototypeNodeBuilder implements ForwardingMessagerWrapper 
   // Executes block creation.
   //
 
-  private CodeExpression getExecutes(PrototypeNode node, Executable executable) {
+  protected CodeExpression getExecutes(PrototypeNode node, Executable executable) {
     final List<ConvertToStatement> statements = new ArrayList<>(validationStatements(executable));
 
     if (!recordStack.isEmpty()) {
@@ -255,7 +255,7 @@ public abstract class PrototypeNodeBuilder implements ForwardingMessagerWrapper 
     return builder.toExpression();
   }
 
-  private ConvertToStatement createCallStatement(PrototypeNode node, ConvertToFieldMethodSource source, Executable executable) {
+  protected ConvertToStatement createCallStatement(PrototypeNode node, ConvertToFieldMethodSource source, Executable executable) {
     final MethodInvocationBuilder builder = source.chainMethod(executable.executesMethod().name());
 
     executable.parameters()
@@ -294,11 +294,11 @@ public abstract class PrototypeNodeBuilder implements ForwardingMessagerWrapper 
       final MethodInvocationBuilder builder = req.parameterType().withoutGenerics()
         .chainMethod(isPresent ? "of" : "empty");
       if (isPresent) {
-        builder.addParameters(req.argumentType().retriever());
+        builder.addParameters(req.argumentType().asBrigadier().retriever());
       }
       return builder;
     } else {
-      return isPresent ? req.argumentType().retriever() : Expressions.nullExpr();
+      return isPresent ? req.argumentType().asBrigadier().retriever() : Expressions.nullExpr();
     }
   }
 
@@ -350,7 +350,7 @@ public abstract class PrototypeNodeBuilder implements ForwardingMessagerWrapper 
     literalQueue.addAll(stored);
   }
 
-  private void addRequiredPath(PrintedAccessPath path) {
+  protected void addRequiredPath(PrintedAccessPath path) {
     requiredPaths.add(path);
   }
 

@@ -27,9 +27,10 @@ import net.strokkur.commands.container.ManyDefaultExecutes;
 import net.strokkur.commands.container.ManyExecutes;
 import net.strokkur.commands.container.ManySubcommands;
 import net.strokkur.commands.internal.PlatformUtils;
-import net.strokkur.commands.internal.arguments.BrigadierArgumentConverter;
+import net.strokkur.commands.internal.arguments.ArgumentConverter;
 import net.strokkur.commands.internal.arguments.BrigadierArgumentType;
 import net.strokkur.commands.internal.arguments.CommandArgument;
+import net.strokkur.commands.internal.arguments.IdentifiableArgumentType;
 import net.strokkur.commands.internal.arguments.LiteralCommandArgument;
 import net.strokkur.commands.internal.arguments.MultiLiteralCommandArgument;
 import net.strokkur.commands.internal.arguments.RequiredCommandArgument;
@@ -373,18 +374,21 @@ public class CommandParsingSourceVisitor implements SourceVisitor<CommandNode, C
       }
     }
 
-    final BrigadierArgumentType argumentType;
+    final IdentifiableArgumentType argumentType;
     try {
-      argumentType = BrigadierArgumentConverter.get().getAsArgumentType(parameter);
+      argumentType = ArgumentConverter.get().getAsArgumentType(parameter);
     } catch (ParameterArgumentException e) {
       return new UnparsedCommandParameter(parameter);
     }
 
     final RequiredCommandArgument commandArgument = RequiredCommandArgument.of(argumentType, parameter);
-    if (argumentType.defaultSuggestionProvider() instanceof SuggestionProvider notNull) {
-      commandArgument.setAttribute(AttributeKey.SUGGESTION_PROVIDER, notNull);
+    // TODO: non-brigadier platforms do not yet support suggestions.
+    if (PlatformUtils.get().isBrigadier()) {
+      if (argumentType instanceof BrigadierArgumentType brig && brig.defaultSuggestionProvider() instanceof SuggestionProvider notNull) {
+        commandArgument.setAttribute(AttributeKey.SUGGESTION_PROVIDER, notNull);
+      }
+      applyRegistrableProvider(commandArgument, parameter, SuggestionsRegistry.get(), AttributeKey.SUGGESTION_PROVIDER, "suggestion");
     }
-    applyRegistrableProvider(commandArgument, parameter, SuggestionsRegistry.get(), AttributeKey.SUGGESTION_PROVIDER, "suggestion");
     PlatformUtils.get().processCommandArgument(commandArgument, parameter);
     return commandArgument;
   }

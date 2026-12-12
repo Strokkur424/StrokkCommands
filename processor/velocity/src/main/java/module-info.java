@@ -1,5 +1,5 @@
 import net.strokkur.commands.internal.PlatformUtils;
-import net.strokkur.commands.internal.arguments.BrigadierArgumentConverter;
+import net.strokkur.commands.internal.arguments.ArgumentConverter;
 import net.strokkur.commands.internal.intermediate.TreePostProcessor;
 import net.strokkur.commands.internal.prototype.PrototypeNodeBuilder;
 import net.strokkur.commands.internal.velocity.VelocityBrigadierArgumentConverter;
@@ -21,5 +21,5 @@ module net.strokkur.commands.processor.velocity {
   provides PlatformUtils with VelocityPlatformUtils;
   provides TreePostProcessor with VelocityTreePostProcessor;
   provides PrototypeNodeBuilder with VelocityPrototypeNodeBuilder;
-  provides BrigadierArgumentConverter with VelocityBrigadierArgumentConverter;
+  provides ArgumentConverter with VelocityBrigadierArgumentConverter;
 }

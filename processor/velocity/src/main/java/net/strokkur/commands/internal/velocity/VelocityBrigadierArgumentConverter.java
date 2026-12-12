@@ -18,9 +18,10 @@
 package net.strokkur.commands.internal.velocity;
 
 import com.google.auto.service.AutoService;
+import net.strokkur.commands.internal.arguments.ArgumentConverter;
 import net.strokkur.commands.internal.arguments.BrigadierArgumentConverter;
 
-@AutoService(BrigadierArgumentConverter.class)
+@AutoService(ArgumentConverter.class)
 public final class VelocityBrigadierArgumentConverter extends BrigadierArgumentConverter {
   // We do not support custom arguments for Velocity... yet!
 }

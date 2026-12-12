@@ -18,15 +18,15 @@
 package net.strokkur.commands.internal.prototype;
 
 import net.strokkur.commands.internal.PlatformUtils;
-import net.strokkur.commands.internal.arguments.BrigadierArgumentType;
+import net.strokkur.commands.internal.arguments.IdentifiableArgumentType;
 import net.strokkur.jap.code.expression.Expressions;
 import net.strokkur.jap.code.expression.builder.InvocationChainBuilder;
 
 public final class PrototypeArgument extends PrototypeNode {
   final String name;
-  final BrigadierArgumentType argumentType;
+  final IdentifiableArgumentType argumentType;
 
-  PrototypeArgument(String name, BrigadierArgumentType argumentType) {
+  PrototypeArgument(String name, IdentifiableArgumentType argumentType) {
     this.name = name;
     this.argumentType = argumentType;
   }
@@ -37,6 +37,14 @@ public final class PrototypeArgument extends PrototypeNode {
       return true;
     }
     return super.isArgumentPresent(name);
+  }
+
+  public String name() {
+    return name;
+  }
+
+  public IdentifiableArgumentType argumentType() {
+    return argumentType;
   }
 
   @Override

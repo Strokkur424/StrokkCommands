@@ -99,10 +99,7 @@ public abstract class StrokkCommandsProcessor<A extends Annotation, C extends Co
   public boolean process(Set<? extends TypeElement> annotations, RoundEnvironment roundEnv) {
     final SourceMapUtil sourceMap = SOURCE_MAP_UTIL = new SourceMapUtil(this);
 
-    fillRegistry(CustomSuggestion.class, SuggestionsRegistry.get(), roundEnv);
-    fillRegistry(CustomRequirement.class, RequirementRegistry.get(), roundEnv);
-    fillRegistry(CustomExecutorWrapper.class, ExecutorWrapperRegistry.get(), roundEnv);
-
+    initRegistries(roundEnv);
     CodeClassType debugOnly = null;
 
     final Optional<? extends Element> debugAnnotation = roundEnv.getElementsAnnotatedWith(StrokkCommandsDebug.class).stream().findFirst();
@@ -213,7 +210,13 @@ public abstract class StrokkCommandsProcessor<A extends Annotation, C extends Co
     }
   }
 
-  private void fillRegistry(
+  protected void initRegistries(RoundEnvironment roundEnv) {
+    fillRegistry(CustomSuggestion.class, SuggestionsRegistry.get(), roundEnv);
+    fillRegistry(CustomRequirement.class, RequirementRegistry.get(), roundEnv);
+    fillRegistry(CustomExecutorWrapper.class, ExecutorWrapperRegistry.get(), roundEnv);
+  }
+
+  protected void fillRegistry(
     Class<? extends Annotation> annotationClass,
     RegistrableRegistry<?> registry,
     RoundEnvironment roundEnv
