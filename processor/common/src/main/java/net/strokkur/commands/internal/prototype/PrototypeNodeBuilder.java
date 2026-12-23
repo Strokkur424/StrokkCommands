@@ -141,7 +141,7 @@ public abstract class PrototypeNodeBuilder implements ForwardingMessagerWrapper 
           case LiteralCommandArgument(String lit, boolean isArgumentParam, boolean ignored) -> {
             appendLiteralTo(prototype, node, lit, isArgumentParam);
           }
-          case MultiLiteralCommandArgument(Set<String> literals, boolean ignored) -> {
+          case MultiLiteralCommandArgument(List<String> literals, boolean ignored) -> {
             literals.forEach(lit -> appendLiteralTo(prototype, node, lit, true));
           }
           case RequiredCommandArgument req -> {
