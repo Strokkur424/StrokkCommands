@@ -50,9 +50,11 @@ import javax.annotation.processing.AbstractProcessor;
 import javax.annotation.processing.ProcessingEnvironment;
 import javax.annotation.processing.RoundEnvironment;
 import javax.lang.model.SourceVersion;
+import javax.lang.model.element.AnnotationMirror;
 import javax.lang.model.element.Element;
 import javax.lang.model.element.ElementKind;
 import javax.lang.model.element.TypeElement;
+import javax.lang.model.type.TypeKind;
 import java.lang.annotation.Annotation;
 import java.util.Objects;
 import java.util.Optional;
@@ -109,12 +111,14 @@ public abstract class StrokkCommandsProcessor<A extends Annotation, C extends Co
     if (debugAnnotation.isPresent()) {
       System.setProperty(MessagerWrapper.DEBUG_SYSTEM_PROPERTY, "true");
 
-      final SourceClassLike annotated = sourceMap.parseClassElement((TypeElement) debugAnnotation.get());
-      if (annotated.hasAnnotation(StrokkCommandsDebug.class)) {
-        final SourceAnnotation debugAnnotationType = annotated.getAnnotation(StrokkCommandsDebug.class);
+      if (debugAnnotation.get() instanceof TypeElement debugType && !hasUnresolvedAnnotationType(debugType)) {
+        final SourceClassLike annotated = sourceMap.parseClassElement(debugType);
+        if (annotated.hasAnnotation(StrokkCommandsDebug.class)) {
+          final SourceAnnotation debugAnnotationType = annotated.getAnnotation(StrokkCommandsDebug.class);
 
-        if (debugAnnotationType.isSet("only")) {
-          debugOnly = debugAnnotationType.parameter("only").classValue();
+          if (debugAnnotationType.isSet("only")) {
+            debugOnly = debugAnnotationType.parameter("only").classValue();
+          }
         }
       }
     } else {
@@ -124,6 +128,14 @@ public abstract class StrokkCommandsProcessor<A extends Annotation, C extends Co
     for (Element element : roundEnv.getElementsAnnotatedWith(targetAnnotationClass())) {
       if (!(element instanceof TypeElement typeElement)) {
         // Element is not a class.
+        continue;
+      }
+
+      if (hasUnresolvedAnnotationType(typeElement)) {
+        // An annotation on this class or one of its members references a type that cannot be
+        // resolved (for example, because of a missing import). Skipping the class lets javac
+        // report the missing symbol instead of the annotation library failing to map the
+        // unresolved annotation type.
         continue;
       }
 
@@ -245,6 +257,29 @@ public abstract class StrokkCommandsProcessor<A extends Annotation, C extends Co
         );
       }
     }
+  }
+
+  /**
+   * Returns whether the given element, or any element enclosed by it, carries an annotation
+   * whose type cannot be resolved.
+   *
+   * @param element the element to inspect
+   * @return {@code true} if an unresolved annotation type is present, {@code false} otherwise
+   */
+  static boolean hasUnresolvedAnnotationType(Element element) {
+    for (AnnotationMirror annotation : element.getAnnotationMirrors()) {
+      if (annotation.getAnnotationType().getKind() == TypeKind.ERROR) {
+        return true;
+      }
+    }
+
+    for (Element enclosed : element.getEnclosedElements()) {
+      if (hasUnresolvedAnnotationType(enclosed)) {
+        return true;
+      }
+    }
+
+    return false;
   }
 
   @Override

@@ -10,6 +10,7 @@ dependencies {
 
   testImplementation(platform(libs.junit.bom))
   testImplementation(libs.junit.jupiter)
+  testImplementation(project(":annotations-common"))
   testRuntimeOnly(libs.junit.platform)
 }
 
