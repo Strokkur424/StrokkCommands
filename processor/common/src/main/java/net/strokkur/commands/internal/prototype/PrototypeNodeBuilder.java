@@ -21,6 +21,7 @@ import net.strokkur.commands.internal.arguments.CommandArgument;
 import net.strokkur.commands.internal.arguments.LiteralCommandArgument;
 import net.strokkur.commands.internal.arguments.MultiLiteralCommandArgument;
 import net.strokkur.commands.internal.arguments.RequiredCommandArgument;
+import net.strokkur.commands.internal.exceptions.ParameterArgumentException;
 import net.strokkur.commands.internal.intermediate.access.ExecuteAccess;
 import net.strokkur.commands.internal.intermediate.attributes.AttributeKey;
 import net.strokkur.commands.internal.intermediate.executable.DefaultExecutable;
@@ -52,6 +53,7 @@ import net.strokkur.jap.code.util.StyleConfig;
 import net.strokkur.jap.source.classmodel.SourceMethodParameter;
 import net.strokkur.jap.source.classmodel.SourceParameterLike;
 import org.jetbrains.annotations.MustBeInvokedByOverriders;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -86,7 +88,8 @@ public abstract class PrototypeNodeBuilder implements ForwardingMessagerWrapper 
   protected abstract List<? extends ConvertToStatement> validationStatements(Executable executable);
 
   /// Converts a non-argument parameter into an expression.
-  protected abstract ConvertToExpression convertUnparsedParameter(SourceParameterLike parameter);
+  protected abstract ConvertToExpression convertUnparsedParameter(SourceParameterLike parameter, @Nullable ParameterArgumentException ex)
+    throws ParameterArgumentException;
 
   public PrototypeRoot createRoot(CommandNode rootNode) {
     final PrototypeRoot root = new PrototypeRoot(rootNode.name());
@@ -206,7 +209,7 @@ public abstract class PrototypeNodeBuilder implements ForwardingMessagerWrapper 
   // Executes block creation.
   //
 
-  private CodeExpression getExecutes(PrototypeNode node, Executable executable) {
+  private CodeExpression getExecutes(PrototypeNode node, Executable executable) throws ParameterArgumentException {
     final List<ConvertToStatement> statements = new ArrayList<>(validationStatements(executable));
 
     if (!recordStack.isEmpty()) {
@@ -217,7 +220,7 @@ public abstract class PrototypeNodeBuilder implements ForwardingMessagerWrapper 
       args.parameters().stream()
         .map(param -> switch (param) {
           case CommandArgument arg -> getArgumentValueExpr(node, arg);
-          case UnparsedCommandParameter(SourceParameterLike parameter) -> convertUnparsedParameter(parameter);
+          case UnparsedCommandParameter(SourceParameterLike parameter, ParameterArgumentException ex) -> convertUnparsedParameter(parameter, ex);
         }).forEach(builder::addParameters);
 
       statements.add(createCallStatement(node, builder, executable));
@@ -237,7 +240,7 @@ public abstract class PrototypeNodeBuilder implements ForwardingMessagerWrapper 
     return out;
   }
 
-  private CodeExpression wrapWithExecutorWrapper(CodeExpression expr, Executable exec, ExecutorWrapperProvider provider) {
+  private CodeExpression wrapWithExecutorWrapper(CodeExpression expr, Executable exec, ExecutorWrapperProvider provider) throws ParameterArgumentException {
     final MethodInvocationBuilder builder = provider.wrapperMethod().enclosed().toClassType().chainMethod(provider.wrapperMethod().name());
     builder.addParameters(expr);
     if (provider.wrapperType().withMethod()) {
@@ -255,13 +258,13 @@ public abstract class PrototypeNodeBuilder implements ForwardingMessagerWrapper 
     return builder.toExpression();
   }
 
-  private ConvertToStatement createCallStatement(PrototypeNode node, ConvertToFieldMethodSource source, Executable executable) {
+  private ConvertToStatement createCallStatement(PrototypeNode node, ConvertToFieldMethodSource source, Executable executable) throws ParameterArgumentException {
     final MethodInvocationBuilder builder = source.chainMethod(executable.executesMethod().name());
 
     executable.parameters()
       .forEach(arg -> builder.addParameters(switch (arg) {
         case CommandArgument argument -> getArgumentValueExpr(node, argument);
-        case UnparsedCommandParameter(SourceParameterLike parameter) -> convertUnparsedParameter(parameter);
+        case UnparsedCommandParameter(SourceParameterLike parameter, ParameterArgumentException ex) -> convertUnparsedParameter(parameter, ex);
       }));
 
     if (executable.parameters().size() > 1) {

@@ -229,7 +229,7 @@ public class BrigadierArgumentConverter implements ForwardingMessagerWrapper {
     try {
       typeToCheck = typeToCheck(type);
     } catch (RuntimeException e) {
-      throw new ParameterArgumentException("Cannot have an `Optional` parameter type without a valid type argument.");
+      throw new ParameterArgumentException("Cannot have an `Optional` parameter type without a valid type argument.", parameter);
     }
 
     debug("Parsing parameter: %s (effective type: %s)", parameter, typeToCheck);
@@ -248,7 +248,7 @@ public class BrigadierArgumentConverter implements ForwardingMessagerWrapper {
         }
       }
 
-      throw new ParameterArgumentException("Cannot find Brigadier equivalent for argument of type %s.".formatted(typeToCheck));
+      throw new ParameterArgumentException("Cannot find Brigadier equivalent for argument of type %s.".formatted(typeToCheck), parameter);
     }
 
     final BrigadierArgumentType out = Optional.ofNullable(conversionMap.get(typeToCheck)).map(it -> it.apply(parameter, argumentName)).orElse(null);
@@ -256,6 +256,6 @@ public class BrigadierArgumentConverter implements ForwardingMessagerWrapper {
       return out.withOptional(isOptional);
     }
 
-    throw new ParameterArgumentException("An unexpected error occurred whilst converting type %s to Brigadier equivalent.".formatted(typeToCheck));
+    throw new ParameterArgumentException("An unexpected error occurred whilst converting type %s to Brigadier equivalent.".formatted(typeToCheck), parameter);
   }
 }
