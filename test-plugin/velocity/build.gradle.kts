@@ -16,6 +16,12 @@ tasks.runVelocity {
   jvmArgs("-Xmx2G", "-Xms2G")
 }
 
+tasks {
+  withType<JavaCompile>().configureEach {
+    options.release = 25
+  }
+}
+
 java {
   toolchain.languageVersion = JavaLanguageVersion.of(25)
 }

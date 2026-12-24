@@ -25,6 +25,7 @@ import com.velocitypowered.api.event.proxy.ProxyInitializeEvent;
 import com.velocitypowered.api.plugin.Plugin;
 import com.velocitypowered.api.proxy.ProxyServer;
 import jakarta.inject.Inject;
+import net.strokkur.testplugin.velocity.argument.greedymini.BroadcastCommandBrigadier;
 import org.slf4j.Logger;
 
 //import net.strokkur.testplugin.velocity.reference.TestCommandBrigadier;
@@ -51,6 +52,7 @@ public class TestPluginVelocity {
   void onProxyInitialize(ProxyInitializeEvent event) {
     final Injector injector = Guice.createInjector(new InjectionModule());
 //    injector.getInstance(TestCommandBrigadier.class).register(this.proxy, this);
+    BroadcastCommandBrigadier.register(proxy, this);
   }
 
   private class InjectionModule extends AbstractModule {
