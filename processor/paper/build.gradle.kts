@@ -8,6 +8,20 @@ dependencies {
   api(project(":annotations-paper"))
   api(project(":processor-common"))
   annotationProcessor(libs.auto.service)
+
+  testImplementation(libs.paper.api)
+  testImplementation(platform(libs.junit.bom))
+  testImplementation(libs.junit.jupiter)
+  testRuntimeOnly(libs.junit.platform)
+}
+
+tasks {
+  test {
+    useJUnitPlatform()
+    testLogging {
+      events("skipped", "failed")
+    }
+  }
 }
 
 val parsePaperJar = tasks.register<GeneratePaperArgumentConverterDefinitions>("parsePaperJar") {

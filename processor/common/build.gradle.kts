@@ -8,6 +8,7 @@ dependencies {
   api(libs.source.map)
   api(libs.auto.service.annotations)
 
+  testImplementation(project(":annotations-common"))
   testImplementation(platform(libs.junit.bom))
   testImplementation(libs.junit.jupiter)
   testRuntimeOnly(libs.junit.platform)

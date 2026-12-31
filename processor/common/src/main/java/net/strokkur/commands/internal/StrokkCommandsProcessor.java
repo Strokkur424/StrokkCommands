@@ -30,6 +30,7 @@ import net.strokkur.commands.internal.intermediate.tree.CommandNode;
 import net.strokkur.commands.internal.parsing.CommandParsingSourceVisitor;
 import net.strokkur.commands.internal.printer.CommonClassBuilder;
 import net.strokkur.commands.internal.util.CommandInformation;
+import net.strokkur.commands.internal.util.ElementResolutionValidator;
 import net.strokkur.commands.meta.StrokkCommandsDebug;
 import net.strokkur.jap.code.CodeGenUtil;
 import net.strokkur.jap.code.classmodel.CodeClass;
@@ -54,6 +55,8 @@ import javax.lang.model.element.Element;
 import javax.lang.model.element.ElementKind;
 import javax.lang.model.element.TypeElement;
 import java.lang.annotation.Annotation;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -64,6 +67,8 @@ public abstract class StrokkCommandsProcessor<A extends Annotation, C extends Co
 
   private static @Nullable MessagerWrapper MESSAGER = null;
   private static @Nullable SourceMapUtil SOURCE_MAP_UTIL = null;
+
+  private final Set<String> deferredCommandElements = new LinkedHashSet<>();
 
   public static MessagerWrapper messagerWrapper() {
     return Objects.requireNonNull(MESSAGER);
@@ -97,6 +102,12 @@ public abstract class StrokkCommandsProcessor<A extends Annotation, C extends Co
 
   @Override
   public boolean process(Set<? extends TypeElement> annotations, RoundEnvironment roundEnv) {
+    if (roundEnv.processingOver()) {
+      deferredCommandElements.clear();
+      System.clearProperty(MessagerWrapper.DEBUG_SYSTEM_PROPERTY);
+      return true;
+    }
+
     final SourceMapUtil sourceMap = SOURCE_MAP_UTIL = new SourceMapUtil(this);
 
     fillRegistry(CustomSuggestion.class, SuggestionsRegistry.get(), roundEnv);
@@ -109,21 +120,42 @@ public abstract class StrokkCommandsProcessor<A extends Annotation, C extends Co
     if (debugAnnotation.isPresent()) {
       System.setProperty(MessagerWrapper.DEBUG_SYSTEM_PROPERTY, "true");
 
-      final SourceClassLike annotated = sourceMap.parseClassElement((TypeElement) debugAnnotation.get());
-      if (annotated.hasAnnotation(StrokkCommandsDebug.class)) {
-        final SourceAnnotation debugAnnotationType = annotated.getAnnotation(StrokkCommandsDebug.class);
+      if (debugAnnotation.get() instanceof TypeElement debugTypeElement
+        && ElementResolutionValidator.isResolved(debugTypeElement)) {
+        final SourceClassLike annotated = sourceMap.parseClassElement(debugTypeElement);
+        if (annotated.hasAnnotation(StrokkCommandsDebug.class)) {
+          final SourceAnnotation debugAnnotationType = annotated.getAnnotation(StrokkCommandsDebug.class);
 
-        if (debugAnnotationType.isSet("only")) {
-          debugOnly = debugAnnotationType.parameter("only").classValue();
+          if (debugAnnotationType.isSet("only")) {
+            debugOnly = debugAnnotationType.parameter("only").classValue();
+          }
         }
       }
     } else {
       System.clearProperty(MessagerWrapper.DEBUG_SYSTEM_PROPERTY);
     }
 
+    final Set<TypeElement> elementsToProcess = new LinkedHashSet<>();
+    for (String deferredName : List.copyOf(deferredCommandElements)) {
+      final TypeElement deferredType = processingEnv.getElementUtils().getTypeElement(deferredName);
+      if (deferredType != null) {
+        elementsToProcess.add(deferredType);
+      }
+    }
+    deferredCommandElements.clear();
+
     for (Element element : roundEnv.getElementsAnnotatedWith(targetAnnotationClass())) {
-      if (!(element instanceof TypeElement typeElement)) {
-        // Element is not a class.
+      if (element instanceof TypeElement typeElement) {
+        elementsToProcess.add(typeElement);
+      }
+    }
+
+    for (TypeElement typeElement : elementsToProcess) {
+      if (!ElementResolutionValidator.isResolved(typeElement)) {
+        final String qualifiedName = typeElement.getQualifiedName().toString();
+        if (!qualifiedName.isEmpty()) {
+          deferredCommandElements.add(qualifiedName);
+        }
         continue;
       }
 
@@ -229,8 +261,18 @@ public abstract class StrokkCommandsProcessor<A extends Annotation, C extends Co
           continue;
         }
 
-        final SourceAnnotationInterface annotationInterface = (SourceAnnotationInterface) sourceMap.parseClassElement(typeElement);
+        if (!ElementResolutionValidator.isResolved(typeElement)) {
+          continue;
+        }
+
+        final SourceClassLike parsedAnnotation = sourceMap.parseClassElement(typeElement);
+        if (!(parsedAnnotation instanceof SourceAnnotationInterface annotationInterface)) {
+          continue;
+        }
         for (Element annotatedElement : roundEnv.getElementsAnnotatedWith(typeElement)) {
+          if (!ElementResolutionValidator.isResolved(annotatedElement)) {
+            continue;
+          }
           if (registry.tryRegisterProvider(
             annotationInterface,
             sourceMap.parseElement(annotatedElement)
