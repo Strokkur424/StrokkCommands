@@ -91,7 +91,11 @@ class AdvancedNodeExtender<A extends Annotation> {
           .toList())
       .forEach(args -> {
         if (args.isEmpty()) {
-          this.acceptMaybePath(root, true);
+          // we cannot just run this logic on the root node if this node will have children
+          // that might get affected by whatever to do to this node, which is the case if
+          // we have more than 1 path annotation present.
+          final CommandNode whereToAdd = pathAnnotations.size() == 1 ? root : root.addEmpty();
+          this.acceptMaybePath(whereToAdd, true);
           return;
         }
 

@@ -74,7 +74,6 @@ import java.lang.annotation.Annotation;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -369,7 +368,7 @@ public class CommandParsingSourceVisitor implements SourceVisitor<CommandNode, C
       } else if (declared.length == 1) {
         return LiteralCommandArgument.literal(declared[0], true, optional);
       } else {
-        return MultiLiteralCommandArgument.multiLiteral(Set.of(declared), optional);
+        return MultiLiteralCommandArgument.multiLiteral(List.of(declared), optional);
       }
     }
 

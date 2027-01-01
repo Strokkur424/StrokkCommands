@@ -19,12 +19,12 @@ package net.strokkur.commands.internal.arguments;
 
 import org.jetbrains.annotations.Unmodifiable;
 
-import java.util.Set;
+import java.util.List;
 
-public record MultiLiteralCommandArgument(@Unmodifiable Set<String> literals, boolean isOptional) implements CommandArgument {
+public record MultiLiteralCommandArgument(@Unmodifiable List<String> literals, boolean isOptional) implements CommandArgument {
 
-  public static MultiLiteralCommandArgument multiLiteral(Set<String> literals, boolean isOptional) {
-    return new MultiLiteralCommandArgument(Set.copyOf(literals), isOptional);
+  public static MultiLiteralCommandArgument multiLiteral(List<String> literals, boolean isOptional) {
+    return new MultiLiteralCommandArgument(List.copyOf(literals), isOptional);
   }
 
   @Override

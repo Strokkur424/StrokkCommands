@@ -37,7 +37,6 @@ import net.strokkur.jap.code.classmodel.CodeClass;
 import net.strokkur.jap.code.type.CodeClassType;
 import net.strokkur.jap.source.SourceMapProcessor;
 import net.strokkur.jap.source.SourceMapUtil;
-import net.strokkur.jap.source.annotation.SourceAnnotation;
 import net.strokkur.jap.source.classmodel.SourceAnnotationInterface;
 import net.strokkur.jap.source.classmodel.SourceClass;
 import net.strokkur.jap.source.classmodel.SourceClassLike;
@@ -111,13 +110,7 @@ public abstract class StrokkCommandsProcessor<A extends Annotation, C extends Co
       System.setProperty(MessagerWrapper.DEBUG_SYSTEM_PROPERTY, "true");
 
       final SourceClassLike annotated = sourceMap.parseClassElement((TypeElement) debugAnnotation.get());
-      if (annotated.hasAnnotation(StrokkCommandsDebug.class)) {
-        final SourceAnnotation debugAnnotationType = annotated.getAnnotation(StrokkCommandsDebug.class);
-
-        if (debugAnnotationType.isSet("only")) {
-          debugOnly = debugAnnotationType.parameter("only").classValue();
-        }
-      }
+      debugOnly = annotated.classType();
     } else {
       System.clearProperty(MessagerWrapper.DEBUG_SYSTEM_PROPERTY);
     }
