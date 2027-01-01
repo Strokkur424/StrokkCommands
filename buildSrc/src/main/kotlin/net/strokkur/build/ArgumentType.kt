@@ -23,7 +23,7 @@ internal class ArgumentType(
       .joinToString(", ")
     val nameAndArgs = "${methodName}(${argsString})"
 
-    return nameAndArgs + (" ".repeat(22 - nameAndArgs.length)) + returnType.identifiableName()
+    return nameAndArgs + (" ".repeat(32 - nameAndArgs.length)) + returnType.identifiableName()
   }
 }
 

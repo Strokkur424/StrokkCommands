@@ -110,7 +110,10 @@ public abstract class PaperUniqueBrigadierArgumentConverter extends BrigadierArg
       );
     }
 
-    // - pattern()             java.lang.String
+    // - pattern(Pattern)                java.lang.String
+    // - pattern(Pattern, Component)     java.lang.String
+    // - pattern(String)                 java.lang.String
+    // - pattern(String, Component)      java.lang.String
     if (parameter.hasAnnotation(PaperClasses.PATTERN)) {
       if (!type.isType(JavaTypes.STRING)) {
         throw new ParameterArgumentException("@Pattern must be of type 'String'", parameter);
