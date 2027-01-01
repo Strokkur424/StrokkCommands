@@ -17,8 +17,17 @@
  */
 package net.strokkur.commands.internal.exceptions;
 
+import net.strokkur.jap.source.classmodel.SourceParameterLike;
+
 public class ParameterArgumentException extends RuntimeException {
-  public ParameterArgumentException(String message) {
+  private final SourceParameterLike param;
+
+  public ParameterArgumentException(String message, SourceParameterLike param) {
     super(message);
+    this.param = param;
+  }
+
+  public SourceParameterLike param() {
+    return param;
   }
 }

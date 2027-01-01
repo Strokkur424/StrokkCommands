@@ -36,6 +36,9 @@ public interface PaperClasses extends ConvertToClassType {
   PaperClasses COMMANDS = create("io.papermc.paper.command.brigadier.Commands");
   PaperClasses MESSAGE_COMPONENT_SERIALIZER = create("io.papermc.paper.command.brigadier.MessageComponentSerializer");
 
+  // JetBrains Annotations
+  PaperClasses PATTERN = create("org.intellij.lang.annotations.Pattern");
+
   static PaperClasses create(String fqn) {
     return () -> CodeTypes.of(fqn);
   }

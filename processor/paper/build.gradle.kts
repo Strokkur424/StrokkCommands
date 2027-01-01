@@ -13,7 +13,7 @@ dependencies {
 val parsePaperJar = tasks.register<GeneratePaperArgumentConverterDefinitions>("parsePaperJar") {
   description = "Downloads and extracts command argument type information from an API JAR."
 
-  val ver = "26.2.build.60-beta"
+  val ver = "26.4.1.build.103-beta"
   url = "https://artifactory.papermc.io/artifactory/releases/io/papermc/paper/paper-api/${ver}/paper-api-${ver}.jar"
   targetDir = layout.buildDirectory.dir("paper-gen")
   target = "net.strokkur.commands.internal.paper.PaperBrigadierArgumentConverter"

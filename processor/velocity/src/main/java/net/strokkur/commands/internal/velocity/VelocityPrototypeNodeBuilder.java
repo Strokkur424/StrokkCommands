@@ -19,6 +19,7 @@ package net.strokkur.commands.internal.velocity;
 
 import com.google.auto.service.AutoService;
 import net.strokkur.commands.internal.PlatformUtils;
+import net.strokkur.commands.internal.exceptions.ParameterArgumentException;
 import net.strokkur.commands.internal.intermediate.executable.DefaultExecutable;
 import net.strokkur.commands.internal.intermediate.executable.Executable;
 import net.strokkur.commands.internal.intermediate.tree.CommandNode;
@@ -35,6 +36,7 @@ import net.strokkur.jap.code.statement.Statements;
 import net.strokkur.jap.code.type.CodeType;
 import net.strokkur.jap.code.util.StyleConfig;
 import net.strokkur.jap.source.classmodel.SourceParameterLike;
+import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 import java.util.Locale;
@@ -78,7 +80,8 @@ public class VelocityPrototypeNodeBuilder extends PrototypeNodeBuilder {
   }
 
   @Override
-  protected ConvertToExpression convertUnparsedParameter(SourceParameterLike parameter) {
+  protected ConvertToExpression convertUnparsedParameter(SourceParameterLike parameter, @Nullable ParameterArgumentException ex)
+    throws ParameterArgumentException {
     final CodeType paramType = parameter.type().toType();
 
     if (Classes.COMMAND_CONTEXT.typed(VelocityClasses.COMMAND_SOURCE).equals(paramType)) {
@@ -98,6 +101,9 @@ public class VelocityPrototypeNodeBuilder extends PrototypeNodeBuilder {
       return Objects.requireNonNull(type.getter());
     }
 
+    if (ex != null) {
+      throw ex;
+    }
     throw new IllegalStateException("Unknown parameter type: " + parameter.type());
   }
 }

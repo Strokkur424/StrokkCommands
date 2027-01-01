@@ -21,6 +21,7 @@ import com.google.auto.service.AutoService;
 import net.strokkur.commands.internal.PlatformUtils;
 import net.strokkur.commands.internal.arguments.RequiredCommandArgument;
 import net.strokkur.commands.internal.exceptions.AnnotationException;
+import net.strokkur.commands.internal.exceptions.ParameterArgumentException;
 import net.strokkur.commands.internal.exceptions.UnknownSenderException;
 import net.strokkur.commands.internal.intermediate.executable.CommandParameter;
 import net.strokkur.commands.internal.intermediate.executable.Executable;
@@ -150,7 +151,7 @@ public final class PaperPlatformUtils implements PlatformUtils {
     ExecutorType type = ExecutorType.NONE;
     for (CommandParameter parameter : parameters) {
       final SourceParameterLike param;
-      if (parameter instanceof UnparsedCommandParameter(SourceParameterLike p)) {
+      if (parameter instanceof UnparsedCommandParameter(SourceParameterLike p, ParameterArgumentException ignored)) {
         param = p;
       } else if (parameter instanceof RequiredCommandArgument req) {
         param = req.parameter();

@@ -20,6 +20,7 @@ package net.strokkur.commands.internal.velocity;
 import com.google.auto.service.AutoService;
 import net.strokkur.commands.internal.PlatformUtils;
 import net.strokkur.commands.internal.exceptions.AnnotationException;
+import net.strokkur.commands.internal.exceptions.ParameterArgumentException;
 import net.strokkur.commands.internal.intermediate.executable.CommandParameter;
 import net.strokkur.commands.internal.intermediate.executable.Executable;
 import net.strokkur.commands.internal.intermediate.executable.UnparsedCommandParameter;
@@ -69,7 +70,9 @@ public final class VelocityPlatformUtils implements PlatformUtils {
   private SenderType getSenderType(List<CommandParameter> parameters) throws AnnotationException {
     SenderType type = SenderType.NORMAL;
     for (CommandParameter parameter : parameters) {
-      if (!(parameter instanceof UnparsedCommandParameter(SourceParameterLike sourceParam))) {
+      //@formatter:off
+      if (!(parameter instanceof UnparsedCommandParameter(SourceParameterLike sourceParam, ParameterArgumentException ignored))) {
+        //@formatter:on
         continue;
       }
       final CodeType adapted = sourceParam.type().toType();

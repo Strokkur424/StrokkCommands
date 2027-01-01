@@ -17,10 +17,12 @@
  */
 package net.strokkur.commands.internal.intermediate.executable;
 
+import net.strokkur.commands.internal.exceptions.ParameterArgumentException;
 import net.strokkur.jap.source.classmodel.SourceParameterLike;
+import org.jspecify.annotations.Nullable;
 
 /// A catch-all [CommandParameter] that is not a proper command argument.
-public record UnparsedCommandParameter(SourceParameterLike parameter) implements CommandParameter {
+public record UnparsedCommandParameter(SourceParameterLike parameter, @Nullable ParameterArgumentException ex) implements CommandParameter {
   @Override
   public String toString() {
     return "UnusedArg(%s)".formatted(parameter);

@@ -24,7 +24,7 @@ internal class PaperArgumentConverterBuilder(
   val finePosValued = listOf("columnFinePosition", "finePosition")
 
   fun isHandledSeparately(type: ArgumentType): Boolean {
-    return type.methodName in arrayOf("angle", "signedMessage", "time")
+    return type.methodName in arrayOf("angle", "signedMessage", "time", "pattern")
   }
 
   fun createClass(): CodeClass {
