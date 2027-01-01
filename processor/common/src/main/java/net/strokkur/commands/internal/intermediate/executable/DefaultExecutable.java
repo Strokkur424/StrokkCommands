@@ -1,6 +1,6 @@
 /*
- * StrokkCommands - A super simple annotation based zero-shade Paper command API library.
- * Copyright (C) 2025 Strokkur24
+ * StrokkCommands - A super simple annotation-based zero-shade Minecraft command API library.
+ * Copyright (C) 2027 Strokkur24
  *
  * This library is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public
